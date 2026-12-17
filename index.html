@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сургалт хүчинтэй эсэх шалгагч</title>
+<meta name="claude:search" content="Ажилтны сургалтын эрх хүчинтэй эсэхийг шалгах хэрэгсэл. Training Matrix Excel файлыг оруулаад SAP дугаар эсвэл нэрээр хүний бүх сургалтын дуусах огноог, эсвэл сургалт сонгож roster, багаар шүүн хэн хүчинтэй, хэн дууссаныг харна. Ган саарал самбар, хар, улаан дохиотой хяналтын самбар маягийн харагдацтай.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mut:light-dark(#4a535b,#9aa4ad);--line:light-dark(#b9c2c9,#343a40);--red:#e8251a;--ok:light-dark(#127a34,#46c26b);--warn:light-dark(#a35f00,#f0a83a);--none:light-dark(#7b858d,#6b747c);--chip:light-dark(#eef1f3,#2a2f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{background:#0b0d0f;color:#fff;padding:22px 0 18px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top h1 b{color:var(--red)}
+.src{color:#aeb7bf;font-size:14px;margin-top:8px}
+.up{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;font-weight:600}
+.up:hover{background:#fff;color:#0b0d0f}
+#upmsg{font-size:14px;color:#ffb3ad;width:100%}
+</style>
+<header class="top"><div class="wrap">
+ <div><h1>Сургалт хүчинтэй <b>эсэх</b></h1><div class="src" id="src">Matrix ачааллаж байна…</div></div>
+ <div id="upmsg" role="status"></div>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:6px;margin:18px 0 0;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border:0;border-radius:6px 6px 0 0;background:transparent;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+.pane{background:var(--panel);border-radius:0 8px 8px 8px;padding:18px;margin-bottom:28px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.f{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}
+.f label{font-size:13px;color:var(--mut);font-weight:600}
+.f input,.f select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--chip);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.empty{padding:28px 4px;color:var(--mut)}
+</style>
+<style>
+.gate{max-width:520px;margin:40px auto;background:var(--panel);border-radius:8px;padding:24px;border-top:4px solid var(--red)}
+.gate h2{font-size:26px;margin-bottom:8px}.gate p{color:var(--mut);margin:0 0 14px}
+.gate input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);margin-bottom:10px}
+.pri{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:700}
+.msg{margin-top:10px;font-size:14px;color:var(--red)}
+.adm{display:grid;gap:10px}
+</style>
+<section class="wrap" id="gate" hidden><form class="gate" id="gform">
+ <h2>Нэвтрэх код</h2><p>Энэ хэрэгслийг ашиглахын тулд OHS-оос өгсөн кодоо оруулна уу. Код энэ браузерт хадгалагдана.</p>
+ <input id="code" type="password" autocomplete="current-password" placeholder="Код" aria-label="Нэвтрэх код">
+ <button class="pri" type="submit">Нээх</button><div class="msg" id="gmsg" role="status"></div>
+</form></section>
+<section class="wrap" id="admin" hidden><div class="gate adm">
+ <h2>Matrix шинэчлэх (админ)</h2>
+ <p>1) Training Matrix-тэй tracker файлаа сонгоно. 2) Нэвтрэх кодоо оруулна (ахлагч нарт өгсөн кодтой ижил байх). 3) "data.json үүсгэх" дарахад файл татагдана. 4) Тэр <b>data.json</b>-ийг GitHub репо руугаа хуучных дээр нь солиж байршуулна — линк өөрчлөгдөхгүй, 1–2 минутын дараа бүх хүнд шинэчлэгдэнэ.</p>
+ <input id="afile" type="file" accept=".xlsx,.xlsm" aria-label="Tracker файл">
+ <input id="acode" type="password" autocomplete="new-password" placeholder="Нэвтрэх код (8+ тэмдэгт)" aria-label="Нэвтрэх код">
+ <input id="acode2" type="password" autocomplete="new-password" placeholder="Кодоо давтан оруулах" aria-label="Код давтах">
+ <button class="pri" id="abtn" type="button">data.json үүсгэх</button><div class="msg" id="amsg" role="status"></div>
+</div></section>
+<main class="wrap" id="app" hidden>
+<div class="tabs" role="tablist">
+ <button role="tab" id="t-course" aria-selected="true">Сургалтаар — хэн хүчинтэй вэ?</button>
+ <button role="tab" id="t-person" aria-selected="false">Хүнээр — SAP / нэрээр</button>
+</div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border:0;border-left:6px solid var(--c);background:var(--chip);padding:10px 12px;text-align:left;border-radius:4px;min-height:44px}
+.stat b{display:block;font:700 30px/1.1 "Inter Tight",sans-serif;color:var(--c)}
+.stat span{font-size:13px;color:var(--mut)}
+.stat[aria-pressed=false]{opacity:.45}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;text-align:left;color:var(--mut);padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:6px 0 10px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;background:transparent;font-weight:600}
+</style>
+<section class="pane" id="p-course">
+ <div class="row">
+  <div class="f" style="flex-basis:360px"><label for="cq">Сургалт хайх</label><input id="cq" placeholder="ж: EWP, First Aid, Hot works" autocomplete="off"></div>
+  <div class="f" style="flex-basis:420px"><label for="cs">Сургалт</label><select id="cs"></select></div>
+ </div>
+ <div class="row" style="margin-top:12px">
+  <div class="f" style="flex:2 1 320px"><label>Roster</label><div class="chips" id="rch"></div></div>
+  <div class="f"><label for="ct">Баг</label><select id="ct"></select></div>
+  <div class="f"><label for="cp">Position (хэсэг үг)</label><input id="cp" placeholder="ж: Rigger, Supervisor" autocomplete="off"></div>
+ </div>
+ <div class="stats" id="stats"></div>
+ <div class="bar"><div id="cnt" style="color:var(--mut);font-size:14px"></div><button class="btn" id="copy">Жагсаалтыг хуулах</button></div>
+ <div class="scroll"><table class="stack" id="tbl"></table></div>
+</section>
+
+<section class="pane" id="p-person" hidden>
+ <div class="row">
+  <div class="f" style="flex-basis:360px"><label for="pq">SAP дугаар эсвэл нэр</label><input id="pq" placeholder="ж: 9460239 эсвэл Enkhtaivan" autocomplete="off"></div>
+  <div class="f" style="flex-basis:300px"><label for="pc">Сургалт (заавал биш)</label><select id="pc"></select></div>
+ </div>
+ <div id="plist" class="chips" style="margin-top:12px"></div>
+ <div id="pcard"></div>
+</section>
+<p style="font-size:13px;color:var(--mut);margin:-12px 0 32px">Төлөв: Хүчинтэй — 60-аас дээш хоног үлдсэн · 60 хоногт дуусна · Дууссан · Бүртгэлгүй — matrix-д огноо байхгүй. Огноо нь Training Matrix-ийн "Expiry date" баганаас.</p>
+<p style="font-size:12px;margin:-24px 0 32px"><a href="#admin" style="color:var(--mut)">Шинэчлэх (админ)</a></p>
+</main>
+
+<style>
+.pc-h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:16px 0 8px}
+.pc-h h2{font-size:28px}.pc-h span{color:var(--mut)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+function parseMatrix(XLSX, wb){
+  const name = wb.SheetNames.find(n=>/training matrix/i.test(n)) || wb.SheetNames[0];
+  const ws = wb.Sheets[name];
+  const A = XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  // find header row: row containing 'SAP' in col C(2) and next row has 'Expiry'
+  let h=-1; for(let i=0;i<30&&i<A.length;i++){ if(String(A[i][2]||'').trim()==='SAP'){h=i;break;} }
+  if(h<0) throw new Error('Training Matrix-ийн толгой мөр (SAP) олдсонгүй');
+  const H=A[h], S=A[h+1]||[];
+  const col=k=>{for(let c=0;c<H.length;c++){const v=String(H[c]==null?'':H[c]).trim().toLowerCase(); if(k.test(v)) return c;} return -1;};
+  const cSAP=2, cTeam=col(/^team$/), cPos=col(/^position$/), cF=col(/^first name$/), cL=col(/^last name$/), cSt=col(/^sap status$/),
+        cShift=col(/^shift information$/), cRos=col(/^roster/);
+  const tr=[]; const seen=new Set();
+  for(let c=22;c<H.length;c++){
+    const t=H[c]; if(typeof t!=='string'||!t.trim()) continue;
+    const nm=t.trim().replace(/\s*\(P\)\s*$/,'').replace(/\s+/g,' ');
+    if(/percentage|readiness|orientation|hat color/i.test(nm)) continue;
+    const s=String(S[c]==null?'':S[c]).trim();
+    let e=c; if(/^planned$/i.test(s) && /expiry|validity/i.test(String(S[c+1]||''))) e=c+1;
+    if(/validity 99/i.test(s)) e=c;
+    if(seen.has(nm)) continue; seen.add(nm); tr.push([nm,e]);
+  }
+  const toDay=v=>{
+    if(v==null||v==='') return null;
+    let d=null;
+    if(v instanceof Date) d=v; else if(typeof v==='number'){ if(v<20000||v>80000) return null; return Math.floor(v+1e-6)-25569; }
+    else { const m=String(v).match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) d=new Date(Date.UTC(+m[1],m[2]-1,+m[3])); }
+    if(!d||isNaN(d)) return null;
+    return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  };
+  const ppl=[];
+  for(let i=h+2;i<A.length;i++){
+    const r=A[i]; const sap=r[cSAP]; if(typeof sap!=='number'&&!/^\d{6,8}$/.test(String(sap||'').trim())) continue;
+    if(cSt>=0 && /vacant/i.test(String(r[cSt]||''))) continue;
+    const s=v=>v==null?'':String(v).trim();
+    ppl.push([Math.round(+sap), (s(r[cF])+' '+s(r[cL])).trim(), s(r[cTeam]), s(r[cPos]), s(r[cRos]), s(r[cShift]), tr.map(([,e])=>toDay(r[e]))]);
+  }
+  return {sheet:name, trainings:tr.map(x=>x[0]), people:ppl};
+}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date(), TODAY=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const fmt=d=>{if(d==null)return'';const t=new Date(d*864e5);return t.toISOString().slice(0,10)};
+const ST={ok:['Хүчинтэй','var(--ok)'],warn:['60 хоногт дуусна','var(--warn)'],exp:['Дууссан','var(--red)'],none:['Бүртгэлгүй','var(--none)']};
+const stat=d=>d==null?'none':d<TODAY?'exp':d-TODAY<=60?'warn':'ok';
+const chip=k=>`<span class="st" style="--c:${ST[k][1]}">${ST[k][0]}</span>`;
+let D=null, roster='Бүгд', show={ok:1,warn:1,exp:1,none:0}, db=null, meta=null;
+let ui={}; try{ui=JSON.parse(localStorage.getItem('trchk')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('trchk',JSON.stringify({c:$('cs').value,r:roster,s:show}))}catch(e){}};
+if(ui.r)roster=ui.r; if(ui.s)show=ui.s;
+
+function setData(d,info){
+  D=d; $('src').textContent=`Matrix: ${info.file||'—'} · шинэчилсэн ${info.when||'—'} · ${d.people.length} хүн, ${d.trainings.length} сургалт`;
+  const opts=d.trainings.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+  $('pc').innerHTML='<option value="">Бүх сургалт</option>'+opts;
+  fillCourses(); 
+  const teams=[...new Set(d.people.map(p=>p[2]).filter(Boolean))].sort();
+  $('ct').innerHTML='<option value="">Бүх баг</option>'+teams.map(t=>`<option>${esc(t)}</option>`).join('');
+  const rs=['Бүгд',...['Red A','Red B','Blue A','Blue B'].filter(r=>d.people.some(p=>p[4]===r)),...[...new Set(d.people.map(p=>p[4]).filter(r=>r&&!/^(Red|Blue) [AB]$/.test(r)))].sort()];
+  if(!rs.includes(roster))roster='Бүгд';
+  $('rch').innerHTML=rs.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===roster}">${esc(r)}</button>`).join('');
+  if(ui.c!=null&&ui.c!==''&&+ui.c<d.trainings.length){$('cs').value=ui.c}
+  render(); person();
+}
+function fillCourses(){
+  if(!D)return; const q=$('cq').value.trim().toLowerCase(), cur=$('cs').value;
+  const l=D.trainings.map((t,i)=>[t,i]).filter(([t])=>!q||t.toLowerCase().includes(q));
+  $('cs').innerHTML=l.map(([t,i])=>`<option value="${i}">${esc(t)}</option>`).join('')||'<option value="">Олдсонгүй</option>';
+  if(l.some(([,i])=>String(i)===cur))$('cs').value=cur;
+}
+let rows=[];
+function render(){
+  if(!D){$('tbl').innerHTML='';return}
+  const ci=$('cs').value; if(ci===''){$('tbl').innerHTML='';$('stats').innerHTML='';$('cnt').textContent='';return}
+  const team=$('ct').value, pq=$('cp').value.trim().toLowerCase();
+  const base=D.people.filter(p=>(roster==='Бүгд'||p[4]===roster)&&(!team||p[2]===team)&&(!pq||p[3].toLowerCase().includes(pq)));
+  const all=base.map(p=>({p,d:p[6][ci],k:stat(p[6][ci])}));
+  const n={ok:0,warn:0,exp:0,none:0}; all.forEach(x=>n[x.k]++);
+  $('stats').innerHTML=Object.keys(ST).map(k=>`<button type="button" class="stat" data-k="${k}" style="--c:${ST[k][1]}" aria-pressed="${!!show[k]}"><b>${n[k]}</b><span>${ST[k][0]}</span></button>`).join('');
+  const ord={exp:0,warn:1,ok:2,none:3};
+  rows=all.filter(x=>show[x.k]).sort((a,b)=>ord[a.k]-ord[b.k]||(a.d??9e9)-(b.d??9e9)||a.p[1].localeCompare(b.p[1]));
+  $('cnt').textContent=`${D.trainings[ci]} — ${rows.length} хүн харагдаж байна (дээрх товчоор төлөв шүүнэ)`;
+  $('tbl').innerHTML='<thead><tr><th class="n">№</th><th>SAP</th><th>Нэр</th><th>Position</th><th>Баг</th><th>Roster</th><th>Дуусах огноо</th><th class="n">Үлдсэн хоног</th><th>Төлөв</th></tr></thead><tbody>'+
+   (rows.map((x,i)=>`<tr><td class="n">${i+1}</td><td>${x.p[0]}</td><td><b>${esc(x.p[1])}</b></td><td>${esc(x.p[3])}</td><td>${esc(x.p[2])}</td><td>${esc(x.p[4])}</td><td style="white-space:nowrap">${fmt(x.d)}</td><td class="n">${x.d==null?'':x.d-TODAY}</td><td>${chip(x.k)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Тохирох хүн алга.</td></tr>')+'</tbody>';
+}
+function person(){
+  if(!D){return}
+  const q=$('pq').value.trim().toLowerCase();
+  if(!q){$('plist').innerHTML='';$('pcard').innerHTML='<p class="empty">SAP дугаар эсвэл нэрээ бичнэ үү.</p>';return}
+  const m=D.people.filter(p=>String(p[0]).includes(q)||p[1].toLowerCase().includes(q)).slice(0,30);
+  if(!m.length){$('plist').innerHTML='';$('pcard').innerHTML='<p class="empty">Олдсонгүй.</p>';return}
+  let sel=m.find(p=>String(p[0])===q)||(m.length===1?m[0]:null);
+  if(window._ps&&m.some(p=>p[0]===window._ps))sel=m.find(p=>p[0]===window._ps);
+  $('plist').innerHTML=m.length>1?m.map(p=>`<button type="button" data-s="${p[0]}" aria-pressed="${sel&&sel[0]===p[0]}">${p[0]} · ${esc(p[1])}</button>`).join(''):'';
+  if(!sel){$('pcard').innerHTML='<p class="empty">Дээрээс хүнээ сонгоно уу.</p>';return}
+  const ci=$('pc').value;
+  const idx=ci===''?D.trainings.map((_,i)=>i).filter(i=>sel[6][i]!=null):[+ci];
+  const ord={exp:0,warn:1,ok:2,none:3};
+  const l=idx.map(i=>({t:D.trainings[i],d:sel[6][i],k:stat(sel[6][i])})).sort((a,b)=>ord[a.k]-ord[b.k]||(a.d??9e9)-(b.d??9e9));
+  $('pcard').innerHTML=`<div class="pc-h"><h2>${esc(sel[1])}</h2><span>SAP ${sel[0]}</span><span>${esc(sel[3])}</span><span>${esc(sel[2])}</span><span>${esc(sel[4])}${sel[5]?' · '+esc(sel[5]):''}</span></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Сургалт</th><th>Дуусах огноо</th><th class="n">Үлдсэн хоног</th><th>Төлөв</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.t)}</td><td>${fmt(x.d)}</td><td class="n">${x.d==null?'':x.d-TODAY}</td><td>${chip(x.k)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Бүртгэлтэй сургалт алга.</td></tr>'}</tbody></table></div>`;
+}
+// events
+$('t-course').onclick=()=>tab('course');$('t-person').onclick=()=>tab('person');
+function tab(t){for(const x of['course','person']){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}}
+$('cq').addEventListener('input',()=>{fillCourses();render();save()});
+$('cs').addEventListener('change',()=>{render();save()});
+$('ct').addEventListener('change',render);$('cp').addEventListener('input',render);
+$('rch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;roster=b.dataset.r;for(const x of $('rch').children)x.setAttribute('aria-pressed',x===b);render();save()});
+$('stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show[b.dataset.k]=show[b.dataset.k]?0:1;render();save()});
+$('pq').addEventListener('input',()=>{window._ps=null;person()});$('pc').addEventListener('change',person);
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;window._ps=+b.dataset.s;person()});
+$('copy').addEventListener('click',async()=>{
+  if(!rows.length)return; const ci=$('cs').value;
+  const t=['SAP\tНэр\tPosition\tБаг\tRoster\tСургалт\tДуусах огноо\tҮлдсэн хоног\tТөлөв',...rows.map(x=>[x.p[0],x.p[1],x.p[3],x.p[2],x.p[4],D.trainings[ci],fmt(x.d),x.d==null?'':x.d-TODAY,ST[x.k][0]].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Хуулагдлаа ✓'}catch(e){$('copy').textContent='Хуулж чадсангүй'}
+  setTimeout(()=>$('copy').textContent='Жагсаалтыг хуулах',1800);
+});
+// ---- crypto + data
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFrom(code,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function gz(bytes,dir){const s=new Blob([bytes]).stream().pipeThrough(dir?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function encrypt(obj,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=250000;
+  const k=await keyFrom(code,salt,it);const pt=await gz(new TextEncoder().encode(JSON.stringify(obj)),true);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,pt);return {fmt:1,it,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function decrypt(env,code){const k=await keyFrom(code,unb64(env.salt),env.it);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)},k,unb64(env.ct));return JSON.parse(new TextDecoder().decode(await gz(pt,false)))}
+let ENV=null;
+const getCode=()=>{try{return localStorage.getItem('trcode')||''}catch(e){return''}};
+const putCode=c=>{try{localStorage.setItem('trcode',c)}catch(e){}};
+async function open_(code,quiet){
+  try{const o=await decrypt(ENV,code);putCode(code);$('gate').hidden=true;$('app').hidden=false;setData({trainings:o.trainings,people:o.people},{file:o.file,when:o.when})}
+  catch(e){if(!quiet){$('gmsg').textContent='Код буруу байна.'};$('gate').hidden=false;$('app').hidden=true}
+}
+$('gform').addEventListener('submit',e=>{e.preventDefault();$('gmsg').textContent='Шалгаж байна…';open_($('code').value,false)});
+async function boot(){
+  const adm=location.hash==='#admin'; $('admin').hidden=!adm;
+  if(adm){$('gate').hidden=true;$('app').hidden=true;$('src').textContent='Админ — matrix шинэчлэх';return}
+  $('src').textContent='Өгөгдөл ачааллаж байна…';
+  try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);ENV=await r.json()}
+  catch(e){$('src').textContent='data.json олдсонгүй. Админ эхлээд matrix-аа оруулна уу.';$('gate').hidden=true;return}
+  $('src').textContent=`Matrix: ${ENV.file||'—'} · шинэчилсэн ${ENV.when||'—'}`;
+  const c=getCode(); if(c)await open_(c,true); else {$('gate').hidden=false}
+}
+addEventListener('hashchange',boot);
+$('abtn').addEventListener('click',async()=>{
+  const m=$('amsg'),f=$('afile').files[0],c=$('acode').value;
+  if(!f){m.textContent='Tracker файлаа сонгоно уу.';return}
+  if(c.length<8){m.textContent='Код дор хаяж 8 тэмдэгт байх ёстой.';return}
+  if(c!==$('acode2').value){m.textContent='Кодууд таарахгүй байна.';return}
+  try{
+    if(!window.XLSX)throw new Error('Excel уншигч ачаалагдаагүй (интернэт шалгана уу)');
+    m.textContent='Уншиж байна…';
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true,sheets:['Training Matrix']});
+    const d=parseMatrix(XLSX,wb); if(!d.people.length)throw new Error('Хүний мөр олдсонгүй');
+    const n=new Date(),when=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+    m.textContent='Шифрлэж байна…';
+    const env=await encrypt({trainings:d.trainings,people:d.people,file:f.name,when},c);
+    env.file=f.name;env.when=when;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(env)],{type:'application/json'}));a.download='data.json';document.body.appendChild(a);a.click();a.remove();
+    putCode(c);
+    m.style.color='var(--ok)';m.textContent=`data.json татагдлаа ✓ (${d.people.length} хүн, ${d.trainings.length} сургалт). Одоо GitHub дээр data.json-ыг солиорой.`;
+  }catch(err){m.style.color='var(--red)';m.textContent='Алдаа: '+(err&&err.message||err)}
+});
+boot();
+$('cs').innerHTML='<option value="">Matrix оруулаагүй</option>';
+}
+</script>
+</body></html>
